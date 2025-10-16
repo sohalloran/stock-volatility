@@ -3,15 +3,23 @@ import yfinance as yf
 import pandas as pd
 from datetime import datetime, timedelta
 import json
+import time
 
 app = Flask(__name__)
 
-# Popular stocks list (major S&P 500 and international stocks)
+# Smaller popular stocks list to avoid rate limiting
+# Users can always add more via custom watchlist
 POPULAR_STOCKS = [
+    'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA',
+    'META', 'TSLA', 'JPM', 'V', 'NFLX'
+]
+
+# Extended list users can choose from
+ALL_STOCKS = [
     'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA', 'BRK.B',
     'JPM', 'V', 'JNJ', 'WMT', 'PG', 'MA', 'HD', 'BAC', 'DIS', 'ADBE',
     'NFLX', 'CRM', 'CSCO', 'PEP', 'KO', 'INTC', 'AMD', 'PYPL', 'NKE',
-    'BP', 'HSBC', 'VOD', 'GSK', 'SHEL'  # Some UK/international stocks
+    'BP', 'HSBC', 'VOD', 'GSK', 'SHEL'
 ]
 
 def calculate_earnings_volatility(ticker, days_before=5, days_after=5):
@@ -86,10 +94,13 @@ def get_upcoming_earnings(tickers, days_ahead=30):
     today = datetime.now()
     end_date = today + timedelta(days=days_ahead)
 
-    for ticker in tickers:
+    for i, ticker in enumerate(tickers):
         try:
+            # Add delay between requests to avoid rate limiting
+            if i > 0:
+                time.sleep(0.5)  # 500ms delay between stocks
+
             stock = yf.Ticker(ticker)
-            info = stock.info
 
             # Get earnings dates
             earnings_dates = stock.get_earnings_dates(limit=10)
@@ -104,6 +115,17 @@ def get_upcoming_earnings(tickers, days_ahead=30):
                     # Calculate volatility metrics
                     volatility_metrics = calculate_earnings_volatility(ticker)
 
+                    # Get basic info (with error handling)
+                    try:
+                        info = stock.info
+                        company_name = info.get('longName', ticker)
+                        current_price = info.get('currentPrice', 'N/A')
+                        market_cap = info.get('marketCap', 'N/A')
+                    except:
+                        company_name = ticker
+                        current_price = 'N/A'
+                        market_cap = 'N/A'
+
                     # Determine volatility level
                     volatility_level = 'Unknown'
                     if volatility_metrics:
@@ -117,13 +139,13 @@ def get_upcoming_earnings(tickers, days_ahead=30):
 
                     results.append({
                         'ticker': ticker,
-                        'company_name': info.get('longName', ticker),
+                        'company_name': company_name,
                         'earnings_date': next_earnings.strftime('%Y-%m-%d'),
                         'days_until': (next_earnings.date() - today.date()).days,
                         'volatility_metrics': volatility_metrics,
                         'volatility_level': volatility_level,
-                        'current_price': info.get('currentPrice', 'N/A'),
-                        'market_cap': info.get('marketCap', 'N/A')
+                        'current_price': current_price,
+                        'market_cap': market_cap
                     })
         except Exception as e:
             print(f"Error fetching data for {ticker}: {str(e)}")
@@ -162,7 +184,8 @@ def get_earnings():
 def get_popular_stocks():
     return jsonify({
         'success': True,
-        'stocks': POPULAR_STOCKS
+        'stocks': POPULAR_STOCKS,
+        'all_stocks': ALL_STOCKS
     })
 
 if __name__ == '__main__':

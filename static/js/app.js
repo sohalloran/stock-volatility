@@ -1,4 +1,5 @@
 let popularStocks = [];
+let allStocks = [];
 
 // Fetch popular stocks on load
 async function loadPopularStocks() {
@@ -7,26 +8,15 @@ async function loadPopularStocks() {
         const data = await response.json();
         if (data.success) {
             popularStocks = data.stocks;
+            allStocks = data.all_stocks || data.stocks;
         }
     } catch (error) {
         console.error('Error loading popular stocks:', error);
     }
 }
 
-// Handle stock mode change
-document.getElementById('stockMode').addEventListener('change', function() {
-    const customGroup = document.getElementById('customTickersGroup');
-    const mode = this.value;
-
-    if (mode === 'custom' || mode === 'both') {
-        customGroup.style.display = 'block';
-    } else {
-        customGroup.style.display = 'none';
-    }
-});
-
 // Fetch earnings data
-document.getElementById('fetchBtn').addEventListener('click', async function() {
+async function fetchEarningsData() {
     const mode = document.getElementById('stockMode').value;
     const customTickers = document.getElementById('customTickers').value;
     const daysAhead = parseInt(document.getElementById('daysAhead').value);
@@ -76,7 +66,22 @@ document.getElementById('fetchBtn').addEventListener('click', async function() {
     } finally {
         document.getElementById('loading').style.display = 'none';
     }
+}
+
+// Handle stock mode change
+document.getElementById('stockMode').addEventListener('change', function() {
+    const customGroup = document.getElementById('customTickersGroup');
+    const mode = this.value;
+
+    if (mode === 'custom' || mode === 'both') {
+        customGroup.style.display = 'block';
+    } else {
+        customGroup.style.display = 'none';
+    }
 });
+
+// Button click handler
+document.getElementById('fetchBtn').addEventListener('click', fetchEarningsData);
 
 function displayResults(earnings) {
     const summary = document.getElementById('summary');
@@ -180,5 +185,12 @@ function formatDate(dateStr) {
     });
 }
 
-// Load popular stocks on page load
-loadPopularStocks();
+// Initialize app on page load
+async function initializeApp() {
+    await loadPopularStocks();
+    // Auto-load earnings data for popular stocks
+    fetchEarningsData();
+}
+
+// Load popular stocks and fetch initial data on page load
+initializeApp();
