@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading 212 Earnings Volatility Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📈 Earnings Volatility Dashboard</h1>
+            <p class="subtitle">Track upcoming earnings reports with historical volatility indicators</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="stockMode">Stock Selection:</label>
+                <select id="stockMode">
+                    <option value="popular">Popular Stocks</option>
+                    <option value="custom">Custom Watchlist</option>
+                    <option value="both">Both</option>
+                </select>
+            </div>
+
+            <div class="control-group" id="customTickersGroup" style="display: none;">
+                <label for="customTickers">Enter Tickers (comma-separated):</label>
+                <input type="text" id="customTickers" placeholder="e.g., AAPL, MSFT, GOOGL">
+            </div>
+
+            <div class="control-group">
+                <label for="daysAhead">Days Ahead:</label>
+                <input type="number" id="daysAhead" value="30" min="1" max="90">
+            </div>
+
+            <button id="fetchBtn" class="btn-primary">Get Earnings Data</button>
+        </div>
+
+        <div id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Fetching earnings data and calculating volatility...</p>
+        </div>
+
+        <div id="results">
+            <div id="summary" style="display: none;">
+                <h2>Summary</h2>
+                <div class="summary-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalEarnings">0</div>
+                        <div class="stat-label">Upcoming Earnings</div>
+                    </div>
+                    <div class="stat-card high">
+                        <div class="stat-value" id="highVolCount">0</div>
+                        <div class="stat-label">High Volatility</div>
+                    </div>
+                    <div class="stat-card medium">
+                        <div class="stat-value" id="mediumVolCount">0</div>
+                        <div class="stat-label">Medium Volatility</div>
+                    </div>
+                    <div class="stat-card low">
+                        <div class="stat-value" id="lowVolCount">0</div>
+                        <div class="stat-label">Low Volatility</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="earningsTable"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
