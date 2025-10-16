@@ -22,6 +22,112 @@ ALL_STOCKS = [
     'BP', 'HSBC', 'VOD', 'GSK', 'SHEL'
 ]
 
+# Sample data for fallback/demo purposes
+SAMPLE_EARNINGS_DATA = [
+    {
+        'ticker': 'AAPL',
+        'company_name': 'Apple Inc.',
+        'earnings_date': '2025-10-30',
+        'days_until': 14,
+        'volatility_metrics': {
+            'avg_volatility': 4.2,
+            'avg_price_change': 3.8,
+            'historical_earnings': [
+                {'date': '2025-07-31', 'price_change': 4.2, 'volatility': 4.5},
+                {'date': '2025-05-02', 'price_change': -2.8, 'volatility': 3.9}
+            ]
+        },
+        'volatility_level': 'High',
+        'current_price': 178.50,
+        'market_cap': 2800000000000
+    },
+    {
+        'ticker': 'MSFT',
+        'company_name': 'Microsoft Corporation',
+        'earnings_date': '2025-10-24',
+        'days_until': 8,
+        'volatility_metrics': {
+            'avg_volatility': 3.5,
+            'avg_price_change': 3.2,
+            'historical_earnings': [
+                {'date': '2025-07-25', 'price_change': 3.1, 'volatility': 3.8},
+                {'date': '2025-04-23', 'price_change': 2.9, 'volatility': 3.2}
+            ]
+        },
+        'volatility_level': 'Medium',
+        'current_price': 420.15,
+        'market_cap': 3100000000000
+    },
+    {
+        'ticker': 'NVDA',
+        'company_name': 'NVIDIA Corporation',
+        'earnings_date': '2025-11-20',
+        'days_until': 35,
+        'volatility_metrics': {
+            'avg_volatility': 6.8,
+            'avg_price_change': 7.2,
+            'historical_earnings': [
+                {'date': '2025-08-28', 'price_change': 8.5, 'volatility': 7.2},
+                {'date': '2025-05-22', 'price_change': -6.1, 'volatility': 6.4}
+            ]
+        },
+        'volatility_level': 'High',
+        'current_price': 485.25,
+        'market_cap': 1200000000000
+    },
+    {
+        'ticker': 'GOOGL',
+        'company_name': 'Alphabet Inc.',
+        'earnings_date': '2025-10-26',
+        'days_until': 10,
+        'volatility_metrics': {
+            'avg_volatility': 3.1,
+            'avg_price_change': 2.9,
+            'historical_earnings': [
+                {'date': '2025-07-23', 'price_change': 3.5, 'volatility': 3.3},
+                {'date': '2025-04-25', 'price_change': 2.4, 'volatility': 2.9}
+            ]
+        },
+        'volatility_level': 'Medium',
+        'current_price': 142.80,
+        'market_cap': 1800000000000
+    },
+    {
+        'ticker': 'META',
+        'company_name': 'Meta Platforms Inc.',
+        'earnings_date': '2025-10-29',
+        'days_until': 13,
+        'volatility_metrics': {
+            'avg_volatility': 5.2,
+            'avg_price_change': 5.5,
+            'historical_earnings': [
+                {'date': '2025-07-31', 'price_change': 6.2, 'volatility': 5.8},
+                {'date': '2025-04-24', 'price_change': -4.8, 'volatility': 4.6}
+            ]
+        },
+        'volatility_level': 'High',
+        'current_price': 502.75,
+        'market_cap': 1300000000000
+    },
+    {
+        'ticker': 'AMZN',
+        'company_name': 'Amazon.com Inc.',
+        'earnings_date': '2025-10-31',
+        'days_until': 15,
+        'volatility_metrics': {
+            'avg_volatility': 3.9,
+            'avg_price_change': 4.1,
+            'historical_earnings': [
+                {'date': '2025-08-01', 'price_change': 4.8, 'volatility': 4.2},
+                {'date': '2025-04-30', 'price_change': 3.5, 'volatility': 3.6}
+            ]
+        },
+        'volatility_level': 'Medium',
+        'current_price': 178.90,
+        'market_cap': 1850000000000
+    }
+]
+
 def calculate_earnings_volatility(ticker, days_before=5, days_after=5):
     """
     Calculate historical volatility around earnings dates
@@ -165,6 +271,7 @@ def get_earnings():
     data = request.json
     tickers = data.get('tickers', POPULAR_STOCKS)
     days_ahead = data.get('days_ahead', 30)
+    use_sample = data.get('use_sample', False)
 
     # Limit to prevent abuse
     if isinstance(tickers, list):
@@ -172,12 +279,22 @@ def get_earnings():
 
     days_ahead = min(days_ahead, 90)  # Max 90 days
 
-    earnings_data = get_upcoming_earnings(tickers, days_ahead)
+    # If using sample data or if it's the default popular stocks
+    if use_sample or (tickers == POPULAR_STOCKS and not use_sample):
+        earnings_data = get_upcoming_earnings(tickers, days_ahead)
+
+        # If no results from API, use sample data
+        if not earnings_data:
+            print("Using sample data as fallback")
+            earnings_data = SAMPLE_EARNINGS_DATA
+    else:
+        earnings_data = get_upcoming_earnings(tickers, days_ahead)
 
     return jsonify({
         'success': True,
         'data': earnings_data,
-        'count': len(earnings_data)
+        'count': len(earnings_data),
+        'using_sample': (earnings_data == SAMPLE_EARNINGS_DATA) if earnings_data else False
     })
 
 @app.route('/api/popular-stocks')

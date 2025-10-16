@@ -56,7 +56,7 @@ async function fetchEarningsData() {
         const data = await response.json();
 
         if (data.success) {
-            displayResults(data.data);
+            displayResults(data.data, data.using_sample);
         } else {
             alert('Error fetching earnings data');
         }
@@ -83,7 +83,7 @@ document.getElementById('stockMode').addEventListener('change', function() {
 // Button click handler
 document.getElementById('fetchBtn').addEventListener('click', fetchEarningsData);
 
-function displayResults(earnings) {
+function displayResults(earnings, usingSample = false) {
     const summary = document.getElementById('summary');
     const tableDiv = document.getElementById('earningsTable');
     const results = document.getElementById('results');
@@ -109,7 +109,15 @@ function displayResults(earnings) {
     document.getElementById('lowVolCount').textContent = lowCount;
 
     // Build table
-    let html = '<h2>Upcoming Earnings Reports</h2><div class="earnings-grid">';
+    let html = '<h2>Upcoming Earnings Reports</h2>';
+
+    if (usingSample) {
+        html += '<div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #ffc107;">';
+        html += '<strong>📊 Demo Mode:</strong> Showing sample data due to API limitations. Use "Custom Watchlist" to try fetching live data for specific stocks.';
+        html += '</div>';
+    }
+
+    html += '<div class="earnings-grid">';
 
     earnings.forEach(earning => {
         const volClass = earning.volatility_level.toLowerCase();

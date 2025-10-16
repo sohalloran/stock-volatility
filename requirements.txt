@@ -1,6 +1,8 @@
 Flask==3.0.0
 gunicorn==21.2.0
-yfinance==0.2.40
+yfinance==0.2.48
 pandas==2.2.0
 numpy==1.26.3
 requests==2.31.0
+beautifulsoup4==4.12.3
+lxml==5.2.2
